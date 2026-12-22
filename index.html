@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1424">
+<title>DSM Reset Arena</title>
+<link rel="icon" href="assets/dsm-mark.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <img src="assets/dsm-mark.png" alt="" class="logo">
+  <h1><b>DSM</b> Reset Arena</h1>
+  <span class="grow"></span>
+  <span id="roomChip" class="roomchip" hidden></span>
+  <button id="btnLeaveGame" class="btn ghost" hidden>Keluar<span class="lg"> ruang</span></button>
+  <button id="btnSound" class="btn ghost" title="Suara (M)"></button>
+  <button id="btnHelp" class="btn ghost" aria-label="Aturan"><span class="lg">Aturan</span><span class="sm">?</span></button>
+  <button id="btnNew" class="btn primary">Game baru</button>
+</header>
+<div class="ribbon"><i></i><i></i><i></i><i></i></div>
+
+<main id="stage" class="stage">
+  <div id="board" class="board" aria-label="Arena permainan"></div>
+
+  <div id="players" class="hud players"></div>
+
+  <div class="hud banner">
+    <div class="bannerbox">
+      <span id="roundNo" class="round"></span>
+      <span id="turnName" class="turnname"></span>
+      <span id="timer" class="timer" hidden></span>
+    </div>
+    <div id="phase" class="phase"></div>
+  </div>
+
+  <div class="hud feed">
+    <ol id="log" class="log"></ol>
+    <div class="camhelp"><span class="kb">Kamera: <kbd>Q</kbd> <kbd>E</kbd> putar · roda mouse = zoom</span><span class="tc">Kamera: geser = putar · cubit = zoom</span></div>
+  </div>
+
+  <div id="announce" class="announce"><div id="annTitle" class="anntitle"></div><div id="annSub" class="annsub"></div></div>
+
+  <div class="hud bottom">
+    <div class="hintrow">
+      <p id="hint" class="hint"></p>
+      <button id="btnCancel" class="hbtn" hidden>Batal</button>
+      <button id="btnView" class="hbtn" title="Ganti sudut pandang (V)"></button>
+    </div>
+    <div class="bar">
+      <div id="pieceBox" class="panel piecebox">
+        <div class="label">Balok</div>
+        <div id="piece" class="piece"></div>
+        <div class="piecebtns">
+          <button id="btnPlace" class="hbtn go" hidden>Letakkan</button>
+          <button id="btnRot" class="hbtn">Putar <kbd>R</kbd></button>
+          <button id="btnSkip" class="hbtn ghost">Lewati</button>
+        </div>
+      </div>
+
+      <div id="actionBox" class="actionbox">
+        <div class="panel mpbox">
+          <div class="label">Langkah</div>
+          <div id="mp" class="pips"></div>
+        </div>
+        <div id="items" class="items"></div>
+        <button id="btnEnd" class="endbtn"><span>Akhiri giliran</span><kbd>Spasi</kbd></button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <img src="assets/dsm-mark.png" alt="">
+  <span>© 2026 <b>DSM</b></span>
+  <span class="sep">·</span>
+  <span class="desc">DSM Reset Arena — game strategi rebut putri: balok, meriam, dan pahlawan</span>
+  <span class="sep">·</span>
+  <a href="https://dsmulyo.co.id" target="_blank" rel="noopener">dsmulyo.co.id</a>
+</footer>
+
+<dialog id="dlgSetup" class="dlg">
+  <h2>Game baru</h2>
+  <div class="tabs">
+    <button type="button" class="tab on" data-tab="local">Lokal</button>
+    <button type="button" class="tab" data-tab="online">Online</button>
+  </div>
+
+  <form method="dialog" id="setupForm" data-pane="local">
+    <p class="muted">2–4 pemain di satu perangkat. Pemain manusia bermain bergantian.</p>
+    <div id="setupRows" class="setuprows"></div>
+    <p id="clsDesc" class="muted small"></p>
+    <div class="dlgbtns">
+      <button type="button" class="btn ghost" data-close>Batal</button>
+      <button type="submit" class="btn primary">Mulai</button>
+    </div>
+  </form>
+
+  <div data-pane="online" hidden>
+    <p id="netNote" class="muted">Main lewat jaringan: satu orang membuat ruang, yang lain bergabung dengan kodenya.</p>
+    <div class="fields">
+      <label>Nama<input id="netName" maxlength="14" autocomplete="off"></label>
+      <label>Kelas<select id="netCls"></select></label>
+    </div>
+    <div class="netgrid">
+      <div class="netbox">
+        <h3>Buat ruang</h3>
+        <label>Jumlah pemain
+          <select id="netSize"><option>2</option><option>3</option><option>4</option></select>
+        </label>
+        <button type="button" id="btnCreate" class="btn primary">Buat ruang</button>
+      </div>
+      <div class="netbox">
+        <h3>Gabung</h3>
+        <label>Kode ruang<input id="netCode" maxlength="4" autocomplete="off" placeholder="ABCD"></label>
+        <button type="button" id="btnJoin" class="btn primary">Gabung</button>
+      </div>
+    </div>
+    <p id="netErr" class="err"></p>
+    <div class="dlgbtns"><button type="button" class="btn ghost" data-close>Batal</button></div>
+  </div>
+</dialog>
+
+<dialog id="dlgLobby" class="dlg lobby">
+  <div class="overkicker">Ruang online</div>
+  <h2 id="lobbyCode" class="lobbycode"></h2>
+  <p class="muted">Bagikan kode di atas, atau tautan ini: <a id="lobbyUrl" target="_blank" rel="noopener"></a></p>
+  <div id="lobbySeats" class="seats"></div>
+  <p id="lobbyNote" class="muted small"></p>
+  <div class="dlgbtns">
+    <button type="button" id="btnLeave" class="btn ghost">Keluar</button>
+    <button type="button" id="btnStart" class="btn primary">Mulai permainan</button>
+  </div>
+</dialog>
+
+<dialog id="dlgHelp" class="dlg help">
+  <h2>Aturan main</h2>
+  <p><b>Tujuan:</b> culik putri lawan dari kastelnya dan bawa pulang ke kastelmu. Yang pertama berhasil, menang.</p>
+  <h3>Setiap ronde</h3>
+  <ol>
+    <li><b>Balok</b> — semua pemain memilih tempat balok di petak kosong (boleh diputar), lalu <b>semua balok jatuh bersamaan</b>. Petak yang ditimpa balok dua pemain sekaligus <b>hancur</b>; sisanya jadi wilayah pemiliknya. Pahlawan hanya bisa berjalan di wilayah sendiri.</li>
+    <li><b>Aksi</b> — bergantian, tiap pemain menjalankan pahlawan, menembakkan meriam, dan memakai item, lalu mengakhiri giliran. Pemain yang beraksi pertama bergeser tiap ronde.</li>
+  </ol>
+  <h3>Hal penting</h3>
+  <ul>
+    <li><b>Kombo:</b> 5 petak biasa milikmu dalam satu garis lurus berubah jadi petak kuat (tahan 2 tembakan) dan memberimu 1 item acak.</li>
+    <li><b>Meriam:</b> tiap meriam menembak 1× per giliran ke salah satu dari 4 arah. Peluru melewati petak kosong dan petakmu, lalu menghancurkan petak lawan pertama yang kena. Kastel menahan peluru.</li>
+    <li><b>Menculik:</b> berdiri tepat di samping kastel lawan lalu klik kastelnya (1 langkah). Sambil menggendong putri, langkahmu hanya 3 per giliran.</li>
+    <li><b>KO:</b> pahlawan yang petaknya kena tembak/bom, atau dihajar pahlawan lawan di sebelahnya (2 langkah), kembali ke kastel dan pingsan 1 giliran. Putri yang digendongnya terlepas.</li>
+    <li><b>Putri terlepas:</b> penculik bisa memungutnya lagi. Pemiliknya bisa menghancurkan petak di bawahnya, atau menyentuhnya dari petak sebelah (1 langkah), agar ia pulang.</li>
+    <li><b>Peti “?”:</b> tutup dengan balokmu untuk mendapat item. Tiap 5 ronde semua pemain mendapat 1 item.</li>
+  </ul>
+  <h3>Item</h3>
+  <ul>
+    <li><b>Meriam</b> — pasang di petakmu; langsung bisa menembak.</li>
+    <li><b>Bom</b> — menghantam semua petak lawan dalam area 3×3.</li>
+    <li><b>Teleport</b> — pindah ke petakmu mana saja (tidak bisa sambil menggendong putri).</li>
+    <li><b>Sprint</b> — +3 langkah giliran ini.</li>
+    <li><b>Balok ekstra</b> — letakkan satu balok lagi.</li>
+  </ul>
+  <h3>Layar sentuh</h3>
+  <ul>
+    <li><b>Menaruh balok:</b> ketuk petak kosong di arena — muncul bayangan balok. Ketuk petak lain untuk memindahkannya, <b>Putar</b> untuk memutar, lalu tekan <b>Letakkan</b>. Bayangan merah berarti balok tidak muat di situ.</li>
+    <li><b>Bom:</b> ketuk untuk melihat area ledakan, ketuk petak yang sama lagi untuk meledakkan.</li>
+    <li><b>Tampak atas / Tampak 3D:</b> tombol di samping petunjuk mengganti sudut pandang. Tampak atas melihat arena tegak lurus dari atas.</li>
+    <li>Cubit untuk zoom · saat diperbesar, geser untuk menggeser arena · di tampak 3D, geser untuk memutar kamera.</li>
+  </ul>
+  <h3 class="kb">Tombol</h3>
+  <ul class="kb">
+    <li><kbd>R</kbd> / klik kanan putar balok · <kbd>1</kbd>–<kbd>5</kbd> pakai item · <kbd>Spasi</kbd> akhiri giliran · <kbd>Esc</kbd> batal</li>
+    <li><kbd>Q</kbd> <kbd>E</kbd> putar kamera · roda mouse zoom · <kbd>V</kbd> tampak atas / 3D · <kbd>M</kbd> suara</li>
+  </ul>
+  <div class="dlgbtns"><button id="btnCloseHelp" class="btn primary">Mengerti</button></div>
+</dialog>
+
+<dialog id="dlgOver" class="dlg over">
+  <div class="overkicker">Permainan selesai</div>
+  <h2 id="overTitle"></h2>
+  <p id="overText" class="muted"></p>
+  <p id="overNote" class="muted small"></p>
+  <div class="dlgbtns">
+    <button id="btnOverClose" class="btn ghost">Lihat arena</button>
+    <button id="btnAgain" class="btn primary">Main lagi</button>
+  </div>
+</dialog>
+
+<script src="assets/three.min.js"></script>
+<script src="engine.js"></script>
+<script src="sfx.js"></script>
+<script src="scene3d.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
