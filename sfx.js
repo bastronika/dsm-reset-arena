@@ -10,7 +10,7 @@
       if (!C) return null;
       ctx = new C();
     }
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state !== 'running') ctx.resume();
     return ctx;
   }
   function env(vol, dur, delay) {
@@ -54,6 +54,9 @@
     pick: () => arp([880, 1320], 0.07, 0.13, 0.12),
     grab: () => arp([784, 988, 1175, 1568], 0.06, 0.14, 0.13),
     ko: () => tone(320, 0.4, 'sawtooth', 0.12, -240),
+    jurus: () => { arp([392, 587, 784, 1175], 0.05, 0.2, 0.15); noise(0.5, 0.25, 3000, 0.15); },
+    final: () => { tone(110, 0.9, 'sawtooth', 0.14, 60); arp([440, 554, 659, 880], 0.13, 0.3, 0.14); },
+    undo: () => tone(520, 0.09, 'triangle', 0.08, -200),
     turn: () => tone(520, 0.1, 'sine', 0.08, 220),
     win: () => arp([523, 659, 784, 1047, 784, 1047, 1319], 0.12, 0.3, 0.16)
   };

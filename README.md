@@ -54,7 +54,7 @@ DSM Reset Arena berjalan di http://localhost:8765
 
 ### Tujuan
 
-Culik putri lawan dari kastelnya dan bawa pulang ke kastelmu. Pemain pertama yang berhasil, menang.
+Culik putri lawan dari kastelnya dan bawa pulang ke kastelmu. Pemain pertama yang berhasil, menang. Kalau ronde 20 habis, poin tertinggi menang: 1 per petak, 6 per penculikan, 3 per KO. Poin seri menambah satu ronde.
 
 ### Alur satu ronde
 
@@ -75,7 +75,9 @@ lalu mengakhiri giliran. Pemain yang beraksi pertama bergeser tiap ronde.
 
 | Hal | Aturan |
 |---|---|
-| **Berjalan** | Pahlawan hanya bisa berjalan di petak milik sendiri. 5 langkah per giliran (Pelari 7; sambil menggendong putri 3). |
+| **Berjalan** | Pahlawan hanya bisa berjalan di petak milik sendiri. 5 langkah per giliran (Pelari 7). Sambil menggendong putri: 4 (Pelari 6). |
+| **Babak Penentuan** | Mulai ronde 8 (ronde 10 untuk 3-4 pemain), petak kosong bisa diseberangi dengan ongkos 2 langkah. Pahlawan di petak kosong bisa kena meriam atau tertimpa balok lawan (KO). |
+| **Jurus** | Energi +1 tiap ronde, tiap kombo, tiap kali kena KO, dan saat putri diculik. Penuh di 6, lalu bisa dipakai sekali. |
 | **Kombo** | 5 petak biasa milikmu dalam satu garis lurus (Tukang cukup 4) berubah menjadi **petak kuat** yang tahan 2 tembakan, dan kamu mendapat 1 item acak. |
 | **Meriam** | Tiap meriam menembak 1× per giliran ke salah satu dari 4 arah. Peluru melewati petak kosong dan petakmu, lalu menghancurkan petak lawan pertama yang kena. Kastel menahan peluru. |
 | **Menculik** | Berdiri tepat di samping kastel lawan, lalu klik kastelnya (1 langkah). |
@@ -83,7 +85,7 @@ lalu mengakhiri giliran. Pemain yang beraksi pertama bergeser tiap ronde.
 | **KO** | Pahlawan yang petaknya kena tembak atau bom, atau dihajar pahlawan lawan di petak sebelahnya (2 langkah), kembali ke kastel dan pingsan 1 giliran. Putri yang digendongnya terlepas di tempat. |
 | **Putri terlepas** | Penculik bisa memungutnya lagi dengan berjalan ke petaknya. Pemiliknya bisa memulangkannya dengan menghancurkan petak di bawahnya, atau menyentuhnya dari petak sebelah (1 langkah). |
 | **Peti "?"** | Muncul di petak kosong tiap 2 ronde. Tutup dengan balokmu untuk mendapat item. |
-| **Pasokan** | Tiap 5 ronde semua pemain mendapat 1 item acak; mulai ronde 25 tiap 2 ronde. |
+| **Pasokan** | Tiap 5 ronde semua pemain mendapat 1 item acak. |
 
 ### Item
 
@@ -97,12 +99,12 @@ lalu mengakhiri giliran. Pemain yang beraksi pertama bergeser tiap ronde.
 
 ### Kelas pahlawan
 
-| Kelas | Keunggulan |
-|---|---|
-| **Tukang** | Kombo cukup 4 petak sebaris. |
-| **Pelari** | 7 langkah per giliran. |
-| **Artileri** | Mulai dengan 2 meriam. |
-| **Penyihir** | Mulai dengan Teleport dan Bom. |
+| Kelas | Keunggulan | Jurus |
+|---|---|---|
+| **Tukang** | Kombo cukup 4 petak sebaris. | **Benteng**: petak di sekitar pahlawan dan kastel jadi petak kuat. |
+| **Pelari** | 7 langkah per giliran, 6 saat menggendong putri. | **Kilat**: +3 langkah dan bisa menyeberangi petak kosong. |
+| **Artileri** | Mulai dengan 2 meriam. | **Rentetan**: semua meriam terisi lagi, plus 1 meriam. |
+| **Penyihir** | Mulai dengan Teleport dan Bom. | **Meteor**: 5 meteor menghantam petak lawan. |
 
 Semua pemain mulai dengan 1 meriam di inventaris.
 
@@ -116,6 +118,9 @@ Semua pemain mulai dengan 1 meriam di inventaris.
 | Klik pahlawan lawan di sebelahmu | Menghajar (KO) |
 | `R` atau klik kanan | Putar balok |
 | `1` – `5` | Pakai item (Meriam, Bom, Teleport, Sprint, Balok ekstra) |
+| `6` / `F` | Pakai jurus |
+| `H` | Minta saran langkah (tidak ada di mode online) |
+| `Z` | Urungkan jalan, pasang meriam, teleport, atau sprint (tidak ada di mode online) |
 | `Spasi` / `Enter` | Akhiri giliran |
 | `Esc` | Batalkan pilihan |
 | `Q` / `E` | Putar kamera |
@@ -129,11 +134,17 @@ Di layar sentuh (ponsel/tablet):
 | Ketuk petak kosong, lalu tombol **Letakkan** | Taruh bayangan balok, lalu jatuhkan (ketuk petak lain untuk memindahkan bayangan; merah = tidak muat) |
 | Ketuk petak, lalu ketuk petak yang sama lagi | Lihat area bom, lalu ledakkan |
 | Tombol **Tampak atas** / **Tampak 3D** (atau `V`) | Ganti sudut pandang; tampak atas (tegak lurus) adalah bawaan di layar sentuh |
-| Geser arena | Tampak 3D: putar kamera · saat diperbesar: menggeser arena |
+| Geser satu jari | Memindahkan bayangan balok · saat diperbesar: menggeser arena |
+| Geser dua jari | Tampak 3D: putar kamera |
+| Ketuk arena saat giliran CPU | Mempercepat CPU |
 | Cubit dua jari | Zoom |
 | Tombol **Batal** di samping petunjuk | Batalkan pilihan item / meriam |
 
 Di ponsel tegak, tombol aksi memenuhi lebar layar di bawah arena; di ponsel mendatar, info pemain pindah ke kiri dan tombol aksi ke kanan sehingga arena tidak tertutup.
+
+### Keseimbangan
+
+Angka permainan ada di `TUNE` (`engine.js`), disetel dengan ratusan pertandingan CPU lawan CPU 2 pemain: median 15 ronde, semua pertandingan selesai, dan tiap kelas menang 44-58%. Untuk 3-4 pemain ada angka khusus di `TUNE.many`: Pelari 6 langkah (4 saat menggendong putri), Penyihir mulai dengan 2 Teleport dan jurusnya 12 meteor. Jalankan `node --test` setelah mengubahnya.
 
 ### Tips
 

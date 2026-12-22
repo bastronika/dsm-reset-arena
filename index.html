@@ -38,7 +38,7 @@
 
   <div class="hud feed">
     <ol id="log" class="log"></ol>
-    <div class="camhelp"><span class="kb">Kamera: <kbd>Q</kbd> <kbd>E</kbd> putar · roda mouse = zoom</span><span class="tc">Kamera: geser = putar · cubit = zoom</span></div>
+    <div class="camhelp"><span class="kb">Kamera: <kbd>Q</kbd> <kbd>E</kbd> putar · roda mouse = zoom</span><span class="tc">Kamera: cubit = zoom</span></div>
   </div>
 
   <div id="announce" class="announce"><div id="annTitle" class="anntitle"></div><div id="annSub" class="annsub"></div></div>
@@ -46,7 +46,11 @@
   <div class="hud bottom">
     <div class="hintrow">
       <p id="hint" class="hint"></p>
+    </div>
+    <div class="tools">
       <button id="btnCancel" class="hbtn" hidden>Batal</button>
+      <button id="btnTip" class="hbtn" title="Minta saran langkah (H)">Saran</button>
+      <button id="btnUndo" class="hbtn" title="Batalkan langkah terakhir (Z)">Urungkan</button>
       <button id="btnView" class="hbtn" title="Ganti sudut pandang (V)"></button>
     </div>
     <div class="bar">
@@ -82,13 +86,28 @@
 </footer>
 
 <dialog id="dlgSetup" class="dlg">
-  <h2>Game baru</h2>
+  <h2 tabindex="-1" autofocus>Game baru</h2>
   <div class="tabs">
-    <button type="button" class="tab on" data-tab="local">Lokal</button>
+    <button type="button" class="tab on" data-tab="cpu">Lawan CPU</button>
+    <button type="button" class="tab" data-tab="local">Bergantian</button>
     <button type="button" class="tab" data-tab="online">Online</button>
   </div>
 
-  <form method="dialog" id="setupForm" data-pane="local">
+  <form method="dialog" id="quickForm" data-pane="cpu">
+    <h3>Pilih jagoanmu</h3>
+    <div id="clsCards" class="ccards"></div>
+    <div class="segs">
+      <div><h3>Kesulitan</h3><div id="segLvl" class="seg"></div></div>
+      <div><h3>Lawan</h3><div id="segFoes" class="seg"></div></div>
+      <div><h3>Gerak CPU</h3><div id="segFast" class="seg"></div></div>
+    </div>
+    <div class="dlgbtns">
+      <button type="button" class="btn ghost" data-close>Batal</button>
+      <button type="submit" class="btn primary big">Mulai</button>
+    </div>
+  </form>
+
+  <form method="dialog" id="setupForm" data-pane="local" hidden>
     <p class="muted">2–4 pemain di satu perangkat. Pemain manusia bermain bergantian.</p>
     <div id="setupRows" class="setuprows"></div>
     <p id="clsDesc" class="muted small"></p>
@@ -100,6 +119,7 @@
 
   <div data-pane="online" hidden>
     <p id="netNote" class="muted">Main lewat jaringan: satu orang membuat ruang, yang lain bergabung dengan kodenya.</p>
+    <div id="netForm">
     <div class="fields">
       <label>Nama<input id="netName" maxlength="14" autocomplete="off"></label>
       <label>Kelas<select id="netCls"></select></label>
@@ -118,6 +138,7 @@
         <button type="button" id="btnJoin" class="btn primary">Gabung</button>
       </div>
     </div>
+    </div>
     <p id="netErr" class="err"></p>
     <div class="dlgbtns"><button type="button" class="btn ghost" data-close>Batal</button></div>
   </div>
@@ -135,9 +156,20 @@
   </div>
 </dialog>
 
+<dialog id="dlgIntro" class="dlg intro">
+  <h2>Culik putri lawan, bawa pulang!</h2>
+  <ol class="steps">
+    <li><b>Taruh balok</b><span>Balok membentuk jalan milikmu. Pahlawanmu berjalan di atasnya.</span></li>
+    <li><b>Jalan dan tembak</b><span>Dekati kastel lawan. Meriam menghancurkan jalan dan menjatuhkan pahlawan lawan.</span></li>
+    <li><b>Culik dan pulang</b><span>Ketuk kastel lawan dari petak sebelahnya, lalu bawa putrinya ke kastelmu.</span></li>
+  </ol>
+  <p class="muted">Bingung mau ke mana? Tekan <b>Saran</b> kapan saja.</p>
+  <div class="dlgbtns"><button id="btnRules" class="btn ghost">Aturan lengkap</button><button id="btnIntro" class="btn primary big" autofocus>Pilih jagoan</button></div>
+</dialog>
+
 <dialog id="dlgHelp" class="dlg help">
-  <h2>Aturan main</h2>
-  <p><b>Tujuan:</b> culik putri lawan dari kastelnya dan bawa pulang ke kastelmu. Yang pertama berhasil, menang.</p>
+  <h2 tabindex="-1" autofocus>Aturan main</h2>
+  <p><b>Tujuan:</b> culik putri lawan dari kastelnya dan bawa pulang ke kastelmu. Yang pertama berhasil, menang. Kalau ronde 20 habis, <b>poin tertinggi</b> menang: 1 per petak, 6 per penculikan, 3 per KO.</p>
   <h3>Setiap ronde</h3>
   <ol>
     <li><b>Balok</b> — semua pemain memilih tempat balok di petak kosong (boleh diputar), lalu <b>semua balok jatuh bersamaan</b>. Petak yang ditimpa balok dua pemain sekaligus <b>hancur</b>; sisanya jadi wilayah pemiliknya. Pahlawan hanya bisa berjalan di wilayah sendiri.</li>
@@ -145,9 +177,12 @@
   </ol>
   <h3>Hal penting</h3>
   <ul>
+    <li><b>Babak Penentuan:</b> mulai ronde 8 (ronde 10 untuk 3–4 pemain), pahlawan bisa menyeberangi petak kosong dengan ongkos 2 langkah per petak. Hati-hati: di petak kosong ia bisa tertimpa balok lawan dan KO.</li>
+    <li><b>Jurus:</b> energi bertambah 1 tiap ronde, tiap kombo, tiap kali kamu KO, dan saat putrimu diculik. Setelah penuh (6), jurus kelasmu bisa dipakai sekali.</li>
+    <li><b>Saran dan Urungkan:</b> minta contoh langkah, atau batalkan langkah jalan dan pemasangan item yang salah.</li>
     <li><b>Kombo:</b> 5 petak biasa milikmu dalam satu garis lurus berubah jadi petak kuat (tahan 2 tembakan) dan memberimu 1 item acak.</li>
     <li><b>Meriam:</b> tiap meriam menembak 1× per giliran ke salah satu dari 4 arah. Peluru melewati petak kosong dan petakmu, lalu menghancurkan petak lawan pertama yang kena. Kastel menahan peluru.</li>
-    <li><b>Menculik:</b> berdiri tepat di samping kastel lawan lalu klik kastelnya (1 langkah). Sambil menggendong putri, langkahmu hanya 3 per giliran.</li>
+    <li><b>Menculik:</b> berdiri tepat di samping kastel lawan lalu klik kastelnya (1 langkah). Sambil menggendong putri, langkahmu hanya 4 per giliran (Pelari 6 saat main berdua).</li>
     <li><b>KO:</b> pahlawan yang petaknya kena tembak/bom, atau dihajar pahlawan lawan di sebelahnya (2 langkah), kembali ke kastel dan pingsan 1 giliran. Putri yang digendongnya terlepas.</li>
     <li><b>Putri terlepas:</b> penculik bisa memungutnya lagi. Pemiliknya bisa menghancurkan petak di bawahnya, atau menyentuhnya dari petak sebelah (1 langkah), agar ia pulang.</li>
     <li><b>Peti “?”:</b> tutup dengan balokmu untuk mendapat item. Tiap 5 ronde semua pemain mendapat 1 item.</li>
@@ -162,14 +197,14 @@
   </ul>
   <h3>Layar sentuh</h3>
   <ul>
-    <li><b>Menaruh balok:</b> ketuk petak kosong di arena — muncul bayangan balok. Ketuk petak lain untuk memindahkannya, <b>Putar</b> untuk memutar, lalu tekan <b>Letakkan</b>. Bayangan merah berarti balok tidak muat di situ.</li>
+    <li><b>Menaruh balok:</b> ketuk petak kosong di arena — muncul bayangan balok. Geser dengan jari untuk memindahkannya, <b>Putar</b> untuk memutar, lalu tekan <b>Letakkan</b>. Bayangan merah berarti balok tidak muat di situ.</li>
     <li><b>Bom:</b> ketuk untuk melihat area ledakan, ketuk petak yang sama lagi untuk meledakkan.</li>
     <li><b>Tampak atas / Tampak 3D:</b> tombol di samping petunjuk mengganti sudut pandang. Tampak atas melihat arena tegak lurus dari atas.</li>
-    <li>Cubit untuk zoom · saat diperbesar, geser untuk menggeser arena · di tampak 3D, geser untuk memutar kamera.</li>
+    <li>Cubit untuk zoom · saat diperbesar, geser untuk menggeser arena · di tampak 3D, geser dua jari untuk memutar kamera.</li>
   </ul>
   <h3 class="kb">Tombol</h3>
   <ul class="kb">
-    <li><kbd>R</kbd> / klik kanan putar balok · <kbd>1</kbd>–<kbd>5</kbd> pakai item · <kbd>Spasi</kbd> akhiri giliran · <kbd>Esc</kbd> batal</li>
+    <li><kbd>R</kbd> / klik kanan putar balok · <kbd>1</kbd>–<kbd>5</kbd> pakai item · <kbd>6</kbd> jurus · <kbd>H</kbd> saran · <kbd>Z</kbd> urungkan · <kbd>Spasi</kbd> akhiri giliran · <kbd>Esc</kbd> batal</li>
     <li><kbd>Q</kbd> <kbd>E</kbd> putar kamera · roda mouse zoom · <kbd>V</kbd> tampak atas / 3D · <kbd>M</kbd> suara</li>
   </ul>
   <div class="dlgbtns"><button id="btnCloseHelp" class="btn primary">Mengerti</button></div>
@@ -179,6 +214,7 @@
   <div class="overkicker">Permainan selesai</div>
   <h2 id="overTitle"></h2>
   <p id="overText" class="muted"></p>
+  <div id="overStats" class="ostats"></div>
   <p id="overNote" class="muted small"></p>
   <div class="dlgbtns">
     <button id="btnOverClose" class="btn ghost">Lihat arena</button>

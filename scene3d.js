@@ -196,7 +196,7 @@
     light.position.set(0, 1.5, 0.4);
     g.add(light);
     g.scale.setScalar(1.2);
-    const ci = E.CASTLES[k][1] * W + E.CASTLES[k][0];
+    const ci = S.castles[k][1] * W + S.castles[k][0];
     g.position.set(wx(ci), H_OWN, wz(ci));
     g.userData = { flag, seed: k * 1.7 };
     return g;
@@ -443,7 +443,7 @@
       const x = u % W, y = (u / W) | 0;
       for (const [dx, dy] of E.DIRS) {
         const nx = x + dx, ny = y + dy, v = ny * W + nx;
-        if (nx < 0 || ny < 0 || nx >= W || ny >= H || prev[v] >= 0 || S.cells[v].owner !== owner) continue;
+        if (nx < 0 || ny < 0 || nx >= W || ny >= H || prev[v] >= 0 || !E.stepCost(S, owner, v)) continue;
         prev[v] = u; q.push(v);
       }
     }
@@ -477,7 +477,7 @@
     sync(S, EMPTY_VIEW());
     heroes.forEach((g) => { g.position.copy(g.userData.rest); g.userData.queue = []; g.userData.seg = null; });
     princesses.forEach((g) => g.position.copy(g.userData.target));
-    Object.assign(cam, { az: cam.top ? 0 : -0.9, azT: 0, zoom: 1.7, zoomT: 1, spin: false, shake: 0, px: 0, pz: 0, pxT: 0, pzT: 0 });
+    Object.assign(cam, { az: 0, azT: 0, zoom: 1.12, zoomT: 1, spin: false, shake: 0, px: 0, pz: 0, pxT: 0, pzT: 0 });
     cam.distT = fit(0);
     cam.distT = fit(0);
   }
@@ -554,6 +554,11 @@
       flat(i, color, ok ? 0.5 : 0.65, TEX.bracket, true);
     });
     V.targets.forEach((i) => flat(i, pal.cyan, 0.42, null, true));
+    (V.tips || []).forEach((i) => {
+      flat(i, pal.gold, 0.9, TEX.bracket, true);
+      own(add(overlay, GEO.ring, glowMat(pal.gold, 1), [wx(i), top(i) + 0.08, wz(i)], 1)).userData.pulse = 1;
+    });
+    if (V.danger >= 0) own(add(overlay, GEO.ring, glowMat(pal.red, 1), [wx(V.danger), top(V.danger) + 0.09, wz(V.danger)], 1.35)).userData.pulse = 1;
     V.rays.forEach((isHit, i) => flat(i, isHit ? pal.red : pal.cyan, isHit ? 0.85 : 0.3, isHit ? TEX.bracket : null, isHit));
     if (V.sel >= 0) own(add(overlay, GEO.ring, glowMat(pal.white, 1), [wx(V.sel), top(V.sel) + 0.07, wz(V.sel)], 1.4)).userData.pulse = 1;
     if (V.human && V.hover >= 0 && !V.ghost.size) flat(V.hover, pal.white, 0.6, TEX.bracket, false);
@@ -590,6 +595,9 @@
     }
   }
 
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const shake = (v) => { if (!calm.matches) cam.shake = Math.max(cam.shake, v); };
+
   function boom(i, delay, color) {
     const at = cellPos(i, top(i) + 0.3);
     const flash = sprite(pal.gold, 1, 1);
@@ -609,7 +617,7 @@
       });
     }
     smoke(at, delay + 0.05, 4, 1.2);
-    later(delay, () => { cam.shake = Math.max(cam.shake, 0.22); });
+    later(delay, () => shake(0.1));
   }
 
   function fx(list) {
@@ -650,6 +658,18 @@
         });
         later(0.5, () => floater(cellPos(f.cells[0], 0.4), 'TABRAKAN!', 'bad'));
         delay = Math.max(delay, 0.6);
+      } else if (f.t === 'jurus') {
+        const col = pal.p[f.pi], hp = heroes[f.pi].position.clone();
+        for (const [d, r] of [[0, 7], [0.12, 5], [0.24, 3]]) {
+          const w = new T.Mesh(GEO.wave, glowMat(col, 1, { side: T.DoubleSide }));
+          w.position.copy(hp).y += 0.1;
+          addPart(w, 0.7, d, (q) => { w.scale.setScalar(1 + q * r); w.material.opacity = 1 - q; });
+        }
+        f.cells.forEach((i, n) => {
+          const from = f.cls === 'mage' ? 9 : 0, at = cellPos(i, top(i) + 0.2), m = sprite(f.cls === 'mage' ? pal.fire : col, 1.4, 1);
+          addPart(m, 0.6, n * 0.05, (q) => { m.position.set(at.x + (from ? (1 - q) * 3 : 0), at.y + (from ? (1 - q) * from : q * 1.8), at.z); m.material.opacity = from ? 1 : 1 - q; });
+        });
+        delay = Math.max(delay, 0.6);
       } else if (f.t === 'combo' || f.t === 'spawn') {
         const color = f.t === 'combo' ? pal.white : pal.cyan;
         f.cells.forEach((i, n) => {
@@ -668,9 +688,6 @@
   }
 
   function celebrate(k) {
-    cam.spin = !cam.top;
-    cam.zoomT = cam.top ? 1 : 1.25;
-    clampPan();
     const at = castles[k].position;
     for (let n = 0; n < 140; n++) {
       const chip = new T.Mesh(GEO.chip, new T.MeshBasicMaterial({ color: pal.p[n % 4], toneMapped: false }));
@@ -684,17 +701,25 @@
   }
 
   // ---------- kamera ----------
+  let margin = null;
   function placeCamera(az, dist, sx, sy, px = 0, pz = 0) {
+    const bz = margin && !margin.side ? 0 : 1.5;   // ponsel tegak: arena tepat di tengah ruang kosong
     const ce = Math.cos(cam.el), se = Math.sin(cam.el);
-    camera.position.set(Math.sin(az) * ce * dist + sx + px, se * dist + sy, Math.cos(az) * ce * dist + 1.5 + pz);
-    camera.lookAt(sx * 0.5 + px, 0, 1.5 + pz);
+    camera.position.set(Math.sin(az) * ce * dist + sx + px, se * dist + sy, Math.cos(az) * ce * dist + bz + pz);
+    camera.lookAt(sx * 0.5 + px, 0, bz + pz);
   }
   // Cari jarak kamera terdekat yang masih memuat seluruh pulau, menyisakan ruang HUD atas/bawah.
   // margin (piksel) dipakai bila HUD pindah ke sisi layar, mis. ponsel mendatar.
-  let margin = null;
   function frame(m) {
     margin = m;
+    if (camera) center();
     if (camera) cam.dist = cam.distT = fit(cam.azT);
+  }
+  // Pusatkan arena di ruang kosong antara HUD atas dan bawah.
+  function center() {
+    const w = el.clientWidth || 1, h = el.clientHeight || 1;
+    if (margin) camera.setViewOffset(w, h, 0, (margin.bottom - margin.top) / 2, w, h);
+    else camera.clearViewOffset();
   }
   function fit(az) {
     const w = el.clientWidth || 1, h = el.clientHeight || 1;
@@ -736,7 +761,7 @@
         if (m.position.y <= 0) {
           m.position.y = 0; tl.vy = 0;
           m.scale.y = tl.h * 0.55;
-          cam.shake = Math.max(cam.shake, 0.06);
+          shake(0.025);
           smoke(V3(m.position.x, tl.h, m.position.z), 0, 1, 0.8);
         }
       }
@@ -841,7 +866,7 @@
     cam.px += (cam.pxT - cam.px) * Math.min(1, dt * 12);
     cam.pz += (cam.pzT - cam.pz) * Math.min(1, dt * 12);
     cam.shake *= Math.max(0, 1 - dt * 6);
-    placeCamera(cam.az + ptr.x * 0.025, cam.dist * cam.zoom, (Math.random() - 0.5) * cam.shake, (Math.random() - 0.5) * cam.shake, cam.px, cam.pz);
+    placeCamera(cam.az, cam.dist * cam.zoom, (Math.random() - 0.5) * cam.shake, (Math.random() - 0.5) * cam.shake, cam.px, cam.pz);
     renderer.render(scene, camera);
   }
 
@@ -860,6 +885,7 @@
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    center();
     cam.dist = cam.distT = fit(cam.azT);
   }
   // Tampak atas: kamera tegak lurus di atas arena, tanpa putaran.
@@ -910,13 +936,10 @@
     dragged = true;
     if (fingers.size >= 2) {
       if (pinch) setZoom(pinch.zoom * pinch.d / spread());
-      pan(dx / 2, dy / 2);
-    } else if (cam.zoomT < 0.98) pan(dx, dy);
-    else if (!cam.top) {
-      cam.spin = false;
-      cam.azT = Math.max(-1.2, Math.min(1.2, cam.azT - dx * 0.006));
-      cam.distT = fit(cam.azT);
-    }
+      if (cam.zoomT < 0.98) pan(dx / 2, dy / 2);
+      else if (!cam.top) { cam.azT = Math.max(-1.2, Math.min(1.2, cam.azT - dx * 0.003)); cam.distT = fit(cam.azT); }
+    } else if (cb.drag && cb.drag(() => pick({ clientX: ev.clientX, clientY: ev.clientY - 52 }))) return;   // sedikit di atas jari supaya terlihat
+    else if (cam.zoomT < 0.98) pan(dx, dy);
   }
   function fingerUp(ev) {
     fingers.delete(ev.pointerId);
@@ -943,18 +966,18 @@
     dom.addEventListener('pointermove', (ev) => { if (ev.pointerType !== 'touch') cb.hover(pick(ev)); else fingerMove(ev); });
     dom.addEventListener('pointerup', fingerUp);
     dom.addEventListener('pointercancel', fingerUp);
-    dom.addEventListener('pointerleave', (ev) => { if (ev.pointerType !== 'touch') { ptr.set(0, 0); cb.hover(-1); } });
+    dom.addEventListener('pointerleave', (ev) => { if (ev.pointerType !== 'touch') { cb.hover(-1); } });
     dom.addEventListener('click', (ev) => {
       if (dragged) { dragged = false; return; }   // akhir gestur kamera, bukan ketukan
       const i = pick(ev);
       if (i >= 0) cb.click(i);
     });
     dom.addEventListener('contextmenu', (ev) => { ev.preventDefault(); cb.context(); });
-    dom.addEventListener('wheel', (ev) => { ev.preventDefault(); zoom(ev.deltaY > 0 ? 1 : -1); }, { passive: false });
+    dom.addEventListener('wheel', (ev) => { ev.preventDefault(); setZoom(cam.zoomT + Math.max(-0.1, Math.min(0.1, ev.deltaY * 0.001))); }, { passive: false });
     new ResizeObserver(resize).observe(el);
     resize();
     tick();
   }
 
-  window.Board3D = { init, reset, sync, fx, celebrate, orbit, zoom, frame, setTop };
+  window.Board3D = { cameraPos: () => camera.position.toArray(), init, reset, sync, fx, celebrate, orbit, zoom, frame, setTop };
 })();
